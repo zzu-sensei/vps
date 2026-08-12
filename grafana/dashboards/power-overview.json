@@ -1,0 +1,67 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {
+      "datasource": {"type": "postgres", "uid": "power-postgres"},
+      "fieldConfig": {"defaults": {"unit": "watt"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 8, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"colorMode": "value", "graphMode": "area", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}},
+      "targets": [{"format": "table", "rawQuery": true, "rawSql": "SELECT active_power AS value FROM measurements WHERE device_id = '$device' ORDER BY measured_at DESC LIMIT 1", "refId": "A"}],
+      "title": "当前有功功率",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "power-postgres"},
+      "fieldConfig": {"defaults": {"unit": "volt"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 8, "x": 8, "y": 0},
+      "id": 2,
+      "options": {"colorMode": "value", "graphMode": "area", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}},
+      "targets": [{"format": "table", "rawQuery": true, "rawSql": "SELECT voltage AS value FROM measurements WHERE device_id = '$device' ORDER BY measured_at DESC LIMIT 1", "refId": "A"}],
+      "title": "当前电压",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "power-postgres"},
+      "fieldConfig": {"defaults": {"max": 1, "min": 0}, "overrides": []},
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 0},
+      "id": 3,
+      "options": {"colorMode": "value", "graphMode": "area", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}},
+      "targets": [{"format": "table", "rawQuery": true, "rawSql": "SELECT power_factor AS value FROM measurements WHERE device_id = '$device' ORDER BY measured_at DESC LIMIT 1", "refId": "A"}],
+      "title": "功率因数",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "power-postgres"},
+      "fieldConfig": {"defaults": {"custom": {"drawStyle": "line", "fillOpacity": 12, "lineWidth": 2, "showPoints": "never"}, "unit": "watt"}, "overrides": []},
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 5},
+      "id": 4,
+      "options": {"legend": {"calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi"}},
+      "targets": [{"format": "time_series", "rawQuery": true, "rawSql": "SELECT $__timeGroupAlias(measured_at, $__interval), AVG(active_power) AS \"有功功率\" FROM measurements WHERE $__timeFilter(measured_at) AND device_id = '$device' GROUP BY 1 ORDER BY 1", "refId": "A"}],
+      "title": "负荷曲线",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "power-postgres"},
+      "fieldConfig": {"defaults": {"custom": {"drawStyle": "line", "fillOpacity": 5, "lineWidth": 1, "showPoints": "never"}}, "overrides": []},
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 14},
+      "id": 5,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi"}},
+      "targets": [{"format": "time_series", "rawQuery": true, "rawSql": "SELECT $__timeGroupAlias(measured_at, $__interval), AVG(voltage) AS \"电压\", AVG(current) AS \"电流\" FROM measurements WHERE $__timeFilter(measured_at) AND device_id = '$device' GROUP BY 1 ORDER BY 1", "refId": "A"}],
+      "title": "电压与电流",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 40,
+  "tags": ["STM32", "MQTT", "power"],
+  "templating": {"list": [{"datasource": {"type": "postgres", "uid": "power-postgres"}, "definition": "SELECT DISTINCT device_id FROM measurements ORDER BY 1", "includeAll": false, "label": "设备", "multi": false, "name": "device", "query": "SELECT DISTINCT device_id FROM measurements ORDER BY 1", "refresh": 1, "type": "query"}]},
+  "time": {"from": "now-24h", "to": "now"},
+  "timezone": "browser",
+  "title": "STM32 电力物联网监测平台",
+  "uid": "stm32-power-overview",
+  "version": 1
+}
+
