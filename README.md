@@ -16,6 +16,8 @@ STM32 / ESP32 ──MQTT QoS 1──> Mosquitto ──> FastAPI subscriber
 
 ## 快速启动
 
+新 Ubuntu 服务器可以使用 [`install.sh`](install.sh) 一键部署，具体命令见 [`DEPLOY.md`](DEPLOY.md)。
+
 ```bash
 cp .env.example .env
 nano .env                     # 修改全部密码
